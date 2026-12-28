@@ -125,6 +125,18 @@ public class MyMIPushNotificationHelper {
         try {
             Set<String> operations = Configurations.getInstance().handle(packageName, container);
 
+            if (isAppEncryptedContent(packageName, container)) {
+                // Content is ciphertext only the target app can decrypt
+                // (Pinduoduo chat on the MiPush channel). Hand the original
+                // payload to the app like MIUI does; it decrypts and posts
+                // the plaintext notification itself. Never post ciphertext.
+                if (MyPushMessageHandler.forwardAsArrivedMessage(context, decryptedContent)) {
+                    return;
+                }
+                logger.w("forward encrypted content failed, post placeholder for " + packageName);
+                container.getMetaInfo().setDescription(ENCRYPTED_CONTENT_PLACEHOLDER);
+            }
+
             if (operations.contains(PackageConfig.OPERATION_WAKE)) {
                 wakeScreen(context, packageName);
             }
@@ -143,6 +155,21 @@ public class MyMIPushNotificationHelper {
         } catch (Exception e) {
             logger.e(e.getLocalizedMessage(), e);
         }
+    }
+
+    private static final String PINDUODUO_PACKAGE = "com.xunmeng.pinduoduo";
+    private static final String ENCRYPTED_CONTENT_PLACEHOLDER = "新消息";
+
+    private static boolean isAppEncryptedContent(String packageName, XmPushActionContainer container) {
+        if (!PINDUODUO_PACKAGE.equals(packageName) || container.getMetaInfo() == null) {
+            return false;
+        }
+        String description = container.getMetaInfo().getDescription();
+        if (description == null) {
+            return false;
+        }
+        String trimmed = description.trim();
+        return trimmed.startsWith("&&{") && trimmed.endsWith("}&&") && trimmed.length() > 6;
     }
 
     private static void loadConfigurationsOnce(Context context) {
