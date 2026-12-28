@@ -4,14 +4,12 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.neko7ina.pixelmipush.api.ModuleContract as Api
 import com.xiaomi.xmsf.R
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -23,7 +21,7 @@ class ModuleSettingsTest {
     @get:Rule val compose = createAndroidComposeRule<MainPage>()
 
     @Test
-    fun userChangesEachQqOptionInModuleSettingsAndOtherChoicesArePreserved() {
+    fun customNotificationIconsEntranceIsUnderModuleSettings() {
         val context = compose.activity
         val uri = Uri.parse(Api.URI)
         fun read(): Bundle = requireNotNull(context.contentResolver.call(uri, Api.STATUS, null, null))
@@ -35,36 +33,10 @@ class ModuleSettingsTest {
         val original = read()
         assertTrue("Push service module scope must be active", original.getBoolean(Api.XMSF_LOADED))
         assertTrue("System notification enhancement must be ready", original.getBoolean(Api.SYSTEM_READY))
-        assertTrue("System UI module scope must be active", original.getBoolean(Api.BADGE_READY))
-        val expected = Api.OPTIONS.associateWith { original.getBoolean(it) }.toMutableMap()
-        try {
-            compose.onNodeWithText(context.getString(R.string.main_settings)).performClick()
-            compose.onNodeWithText(context.getString(R.string.module_settings)).performScrollTo().performClick()
-            compose.onNodeWithText(context.getString(R.string.module_qq_settings)).performScrollTo().performClick()
-            listOf(
-                Api.QQ_BADGE to R.string.module_qq_badge
-            ).forEach { (key, title) ->
-                expected[key] = !requireNotNull(expected[key])
-                compose.onNodeWithText(context.getString(title)).performScrollTo().performClick()
-                compose.waitUntil(10_000) {
-                    val current = read()
-                    current.getBoolean(key) == expected[key] &&
-                        current.getBoolean(Api.XMSF_CONFIG_READY) && current.getBoolean(Api.SYSTEM_UI_CONFIG_READY)
-                }
-                val saved = read()
-                expected.forEach { (option, value) -> assertEquals(option, value, saved.getBoolean(option)) }
-            }
-            compose.onNodeWithContentDescription(context.getString(R.string.action_back)).performClick()
-            compose.onNodeWithText(
-                context.resources.getQuantityString(R.plurals.module_personalization_ready, 1, 1)
-            ).assertIsDisplayed()
-        } finally {
-            // Restore actual device configuration, including when an assertion fails.
-            Api.OPTIONS.forEach { key ->
-                context.contentResolver.call(uri, Api.SET, key, Bundle().apply {
-                    putBoolean(key, original.getBoolean(key))
-                })
-            }
-        }
+        assertTrue("Custom notification icons must be ready", original.getBoolean(Api.NOTICEFIX_READY))
+        compose.onNodeWithText(context.getString(R.string.main_settings)).performClick()
+        compose.onNodeWithText(context.getString(R.string.module_settings)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.notice_title)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.notice_master)).assertIsDisplayed()
     }
 }

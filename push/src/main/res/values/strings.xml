@@ -291,7 +291,7 @@ This usually means the application registered and then unregistered again — tu
 
 
     <string name="module_settings">Module settings</string>
-    <string name="module_settings_summary">Check module status and personalization</string>
+    <string name="module_settings_summary">Check module status and custom notification icons</string>
     <string name="module_status">Enhancement module</string>
     <string name="module_checking">Checking</string>
     <string name="module_checking_summary">Retrieving module status</string>
@@ -300,7 +300,6 @@ This usually means the application registered and then unregistered again — tu
     <string name="module_update_required">This version of Pixel MiPush does not support these settings. Update the module, then check again.</string>
     <string name="module_status_xmsf">Push service enhancement</string>
     <string name="module_status_system">System notification enhancement</string>
-    <string name="module_personalizations">Personalization</string>
     <string name="module_loaded">Loaded</string>
     <string name="module_ready">Ready</string>
     <string name="module_xmsf_missing">Not detected. Add Push Service to the module scope, then reboot.</string>
@@ -308,25 +307,7 @@ This usually means the application registered and then unregistered again — tu
     <string name="module_style_missing">Appearance enhancements are not fully loaded. Check Pixel compatibility, add System UI to the scope, then reboot.</string>
     <string name="module_config_pending">Settings could not be synchronized. Check module status again.</string>
     <string name="module_refresh">Check module status again</string>
-    <string name="module_qq_settings">QQ notifications</string>
-    <string name="module_qq_scope">Enabled by default. Changes apply to subsequent notifications. Repost existing notifications to see the update.</string>
-    <string name="module_qq_badge">Use QQ notification badge</string>
-    <string name="module_qq_badge_summary">Show the notification icon at the lower-right of the avatar</string>
-    <string name="module_save_error">Could not save module settings. Check module status and try again.</string>
     <string name="event_history_load_error">Could not load records. Please try again.</string>
-    <string name="module_personalization_mixed">%1$s · %2$s</string>
-    <plurals name="module_personalization_ready">
-        <item quantity="one">%d item ready</item>
-        <item quantity="other">%d items ready</item>
-    </plurals>
-    <plurals name="module_personalization_not_ready">
-        <item quantity="one">%d item not ready</item>
-        <item quantity="other">%d items not ready</item>
-    </plurals>
-    <plurals name="module_personalization_unknown">
-        <item quantity="one">%d item awaiting status</item>
-        <item quantity="other">%d items awaiting status</item>
-    </plurals>
 
     <string name="notice_title">Custom notification icons</string>
     <string name="notice_summary">Custom, library and auto-fixed small icons for all notifications</string>

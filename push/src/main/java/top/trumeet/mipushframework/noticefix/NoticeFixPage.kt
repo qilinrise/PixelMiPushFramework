@@ -34,6 +34,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -51,6 +52,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -92,6 +94,8 @@ fun NoticeFixPage(onBack: () -> Unit) {
     val state = remember { NoticeFixState(context.applicationContext, scope) }
     val snackbar = remember { SnackbarHostState() }
     var query by remember { mutableStateOf("") }
+    var searchExpanded by remember { mutableStateOf(false) }
+    var searchSession by remember { mutableStateOf(0) }
     var filter by remember { mutableStateOf(CustomFilter.ALL) }
     var expandedPkg by remember { mutableStateOf<String?>(null) }
     var pickingApp by remember { mutableStateOf<InstalledApp?>(null) }
@@ -182,6 +186,19 @@ fun NoticeFixPage(onBack: () -> Unit) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = {
+                        searchExpanded = !searchExpanded
+                        if (searchExpanded) {
+                            searchSession++
+                        } else {
+                            query = ""
+                        }
+                    }) {
+                        Icon(
+                            Icons.Filled.Search,
+                            stringResource(id = R.string.notice_search_hint),
+                        )
+                    }
                     // Icon glyph right edge lands 16 dp from the edge.
                     Box(modifier = Modifier.padding(end = 4.dp)) {
                         NoticeTopMenu(
@@ -222,13 +239,6 @@ fun NoticeFixPage(onBack: () -> Unit) {
                             onCheckedChange = { state.updateMaster(it) },
                         )
                     }
-                    // Visible action, not buried in the overflow menu:
-                    // restarting SystemUI reloads the module hooks
-                    // without a device reboot.
-                    TextButton(
-                        onClick = { confirmRestart = true },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(text = stringResource(id = R.string.notice_restart_systemui)) }
                     SettingsGroup(title = stringResource(id = R.string.notice_funcs)) {
                         val sorted = state.funcs.sortedBy { it.order }
                         sorted.forEachIndexed { index, status ->
@@ -253,7 +263,14 @@ fun NoticeFixPage(onBack: () -> Unit) {
             }
             item(key = "search") {
                 Column {
-                    SearchBar(stringResource(id = R.string.notice_search_hint)) { query = it }
+                    if (searchExpanded) {
+                        key(searchSession) {
+                            SearchBar(
+                                stringResource(id = R.string.notice_search_hint),
+                                autoFocus = true,
+                            ) { query = it }
+                        }
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()

@@ -17,6 +17,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -25,6 +27,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -38,12 +42,16 @@ import top.trumeet.ui.theme.Layout
 
 /** A filled, rounded search field that lines up with the page grid. */
 @Composable
-fun SearchBar(placeholder: String, onValueChange: (String) -> Unit) {
+fun SearchBar(placeholder: String, autoFocus: Boolean = false, onValueChange: (String) -> Unit) {
     val focusManager = LocalFocusManager.current
     var query by rememberSaveable { mutableStateOf("") }
     val ph by rememberUpdatedState(placeholder)
     val debounceOnValueChange: (String) -> Unit = debounce(onValueChange)
     val change: (String) -> Unit = { query = it; debounceOnValueChange(it) }
+    val focusRequester = remember { FocusRequester() }
+    if (autoFocus) {
+        LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    }
 
     Box(
         modifier = Modifier.fillMaxWidth(),
@@ -53,6 +61,7 @@ fun SearchBar(placeholder: String, onValueChange: (String) -> Unit) {
             value = query,
             onValueChange = change,
             modifier = Modifier
+                .focusRequester(focusRequester)
                 .widthIn(max = Layout.ContentMaxWidth)
                 .fillMaxWidth()
                 .padding(horizontal = Layout.PageHorizontal, vertical = 8.dp),

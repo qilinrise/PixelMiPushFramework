@@ -152,9 +152,6 @@ private fun Main(
                 composable(Pages.Module) {
                     ModuleSettings(onBack = { navController.popBackStack() })
                 }
-                composable(Pages.QqNotifications) {
-                    QqNotificationSettings(onBack = { navController.popBackStack() })
-                }
                 composable(Pages.NoticeFix) {
                     top.trumeet.mipushframework.noticefix.NoticeFixPage(
                         onBack = { navController.popBackStack() }

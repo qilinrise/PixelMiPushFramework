@@ -14,7 +14,6 @@ object Pages {
     const val IgnoreNotRegistered = "ignoreNotRegistered"
     const val Advanced = "advanced_settings"
     const val Module = "module_settings"
-    const val QqNotifications = "qq_notification_settings"
     const val NoticeFix = "noticefix_settings"
     const val Help = "help"
     private const val EventsPrefix = "package_events"
