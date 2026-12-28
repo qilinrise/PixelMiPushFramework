@@ -178,7 +178,11 @@ public class NotificationController {
         String channelId = getExistsChannelId(context, metaInfo, packageName);
         notificationBuilder.setChannelId(channelId);
 
+        // Children alert, the summary does not: with a HIGH-importance
+        // channel (see NotificationChannelManager) a new child peeks
+        // as a heads-up banner instead of only landing in the shade.
         notificationBuilder.setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN);
+        notificationBuilder.setOnlyAlertOnce(false);
 
         // Pre-O has no channels, so defaults and priority still decide the alert behavior
         notificationBuilder.setDefaults(Notification.DEFAULT_ALL);
@@ -267,6 +271,17 @@ public class NotificationController {
         // Make the behavior consistent with official MIUI
         Bundle extras = new Bundle();
         extras.putString("target_package", packageName);
+        if (packageName != null && !packageName.equals(context.getPackageName())) {
+            // Proxy notification: the header must name the target app
+            // (QQ), not the posting framework ("推送服务"). SystemUI
+            // reads the substitution name from this extra; without it
+            // the header falls back to the posting app's label.
+            CharSequence appName =
+                    Global.ApplicationNameCache().getAppName(context, packageName);
+            if (!TextUtils.isEmpty(appName)) {
+                extras.putCharSequence("android.substName", appName);
+            }
+        }
         notificationBuilder.addExtras(extras);
 
         processIcon(context, packageName, notificationBuilder, isSummary);
@@ -475,8 +490,8 @@ public class NotificationController {
         } catch (PackageManager.NameNotFoundException e) {
             return;
         }
-        int largeIconId = getIconId(context, packageName, NOTIFICATION_LARGE_ICON);
-        int smallIconId = getIconId(context, packageName, NOTIFICATION_SMALL_ICON);
+        int largeIconId = getIconId(pkgContext, packageName, NOTIFICATION_LARGE_ICON);
+        int smallIconId = getIconId(pkgContext, packageName, NOTIFICATION_SMALL_ICON);
 
         // The large icon slot is the contact avatar (set by the caller
         // from the rule/conversation icon). Never fill it with the
@@ -527,7 +542,40 @@ public class NotificationController {
                 notificationBuilder.setSmallIcon(iconCache);
                 return;
             }
+
+            // Last fallback for a proxy notification is the target
+            // app's own launcher icon, never the framework's bell or
+            // Xiaomi house logo: the small icon must identify the app
+            // the push belongs to.
+            try {
+                android.graphics.drawable.Drawable appIcon =
+                        context.getPackageManager().getApplicationIcon(packageName);
+                Bitmap appIconBitmap = drawableToBitmap(appIcon);
+                if (appIconBitmap != null) {
+                    notificationBuilder.setSmallIcon(
+                            IconCompat.createWithBitmap(appIconBitmap));
+                }
+            } catch (PackageManager.NameNotFoundException ignored) {
+            }
         }
+    }
+
+    @Nullable
+    private static Bitmap drawableToBitmap(
+            @Nullable android.graphics.drawable.Drawable drawable) {
+        if (drawable == null) {
+            return null;
+        }
+        int width = drawable.getIntrinsicWidth();
+        int height = drawable.getIntrinsicHeight();
+        if (width <= 0 || height <= 0) {
+            width = 144;
+            height = 144;
+        }
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        drawable.setBounds(0, 0, width, height);
+        drawable.draw(new Canvas(bitmap));
+        return bitmap;
     }
 
     public static void buildExtraSubText(Context context, String packageName, NotificationCompat.Builder localBuilder, CharSequence text) {

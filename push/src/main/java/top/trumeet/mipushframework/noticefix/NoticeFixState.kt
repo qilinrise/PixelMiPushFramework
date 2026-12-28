@@ -68,6 +68,30 @@ class NoticeFixState(private val context: Context, private val scope: CoroutineS
         customs = NoticeFixStore.loadCustoms(context)
     }
 
+    /**
+     * Manual refresh: re-read every setting and icon set from storage,
+     * reload the app list and library, and notify the provider URI so
+     * the SystemUI module drops its cached snapshot immediately.
+     * Changes then apply to the next notification without restarting
+     * SystemUI (or the device).
+     */
+    fun refresh() {
+        master = NoticeFixStore.loadMaster(context)
+        config = NoticeFixStore.loadConfig(context)
+        funcs = NoticeFixStore.loadFuncs(context)
+        subscriptionUrl = NoticeFixStore.loadSubscriptionUrl(context)
+        subscriptionUpdatedAt = NoticeFixStore.loadSubscriptionUpdatedAt(context)
+        reloadCustoms()
+        loadApps()
+        loadLibraryIcons()
+        runCatching {
+            context.contentResolver.notifyChange(
+                android.net.Uri.parse(NoticeFixContract.URI),
+                null,
+            )
+        }
+    }
+
     private fun loadApps() {
         scope.launch {
             val loaded = withContext(Dispatchers.IO) {

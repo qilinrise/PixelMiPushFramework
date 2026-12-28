@@ -122,6 +122,7 @@ fun NoticeFixPage(onBack: () -> Unit) {
         }
     }
 
+    val refreshed = stringResource(R.string.notice_refreshed)
     val importFailed = stringResource(R.string.notice_import_failed)
     val cleared = stringResource(R.string.notice_cleared)
     val importLauncher = rememberLauncherForActivityResult(
@@ -185,6 +186,10 @@ fun NoticeFixPage(onBack: () -> Unit) {
                     // Icon glyph right edge lands 16 dp from the edge.
                     Box(modifier = Modifier.padding(end = 4.dp)) {
                         NoticeTopMenu(
+                            onRefresh = {
+                                state.refresh()
+                                scope.launch { snackbar.showSnackbar(refreshed) }
+                            },
                             onSubscription = { showSubscription = true },
                             onImport = { importLauncher.launch("application/json") },
                             onClear = { confirmClear = true },
@@ -221,6 +226,26 @@ fun NoticeFixPage(onBack: () -> Unit) {
                             checked = state.master,
                             onCheckedChange = { state.updateMaster(it) },
                         )
+                    }
+                    // Visible actions, not buried in the overflow menu:
+                    // refresh applies data changes to the next
+                    // notification; restarting SystemUI reloads the
+                    // module hooks. Neither needs a device reboot.
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(Layout.CardGap),
+                    ) {
+                        TextButton(
+                            onClick = {
+                                state.refresh()
+                                scope.launch { snackbar.showSnackbar(refreshed) }
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) { Text(text = stringResource(id = R.string.notice_refresh)) }
+                        TextButton(
+                            onClick = { confirmRestart = true },
+                            modifier = Modifier.weight(1f),
+                        ) { Text(text = stringResource(id = R.string.notice_restart_systemui)) }
                     }
                     SettingsGroup(title = stringResource(id = R.string.notice_funcs)) {
                         val sorted = state.funcs.sortedBy { it.order }
@@ -482,7 +507,7 @@ fun NoticeFixPage(onBack: () -> Unit) {
 }
 
 @Composable
-private fun NoticeTopMenu(onSubscription: () -> Unit, onImport: () -> Unit, onClear: () -> Unit, onRestart: () -> Unit) {
+private fun NoticeTopMenu(onRefresh: () -> Unit, onSubscription: () -> Unit, onImport: () -> Unit, onClear: () -> Unit, onRestart: () -> Unit) {
     var openMenu by remember { mutableStateOf(false) }
     IconButton(onClick = { openMenu = true }) {
         Icon(imageVector = Icons.Filled.MoreVert, contentDescription = "More")
@@ -493,6 +518,13 @@ private fun NoticeTopMenu(onSubscription: () -> Unit, onImport: () -> Unit, onCl
         modifier = Modifier.requiredWidth(200.dp),
         shape = RoundedCornerShape(20.dp),
     ) {
+        DropdownMenuItem(
+            text = { Text(text = stringResource(id = R.string.notice_refresh)) },
+            onClick = {
+                openMenu = false
+                onRefresh()
+            },
+        )
         DropdownMenuItem(
             text = { Text(text = stringResource(id = R.string.notice_subscription)) },
             onClick = {

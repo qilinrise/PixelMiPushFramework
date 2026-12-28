@@ -47,7 +47,14 @@ public class NotificationChannelManager {
 
         NotificationChannel channel = null;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            channel = new NotificationChannel(getChannelId(metaInfo, packageName), channelName, NotificationManager.IMPORTANCE_DEFAULT);
+            // IMPORTANCE_HIGH so a push peeks as a heads-up banner,
+            // like the target app's own message notifications.
+            // IMPORTANCE_DEFAULT never peeks: the push only showed a
+            // status-bar icon and waited in the shade. Borrowed
+            // channels (rule borrow_channel_id) keep whatever
+            // importance the target app gave them.
+            channel = new NotificationChannel(getChannelId(metaInfo, packageName), channelName, NotificationManager.IMPORTANCE_HIGH);
+            channel.enableVibration(true);
             channel.setDescription(channelDescription);
             if (sound != null) {
                 AudioAttributes attr = new AudioAttributes.Builder()
@@ -62,7 +69,13 @@ public class NotificationChannelManager {
     public static String getChannelId(@NonNull PushMetaInfo metaInfo,
                                       @NonNull String packageName) {
         CustomConfiguration configuration = XMPushUtils.getConfiguration(metaInfo);
-        return getChannelIdByPkg(packageName) + "_" + configuration.channelId("");
+        // New ID suffix: channels created by older builds sit at
+        // IMPORTANCE_DEFAULT, and Android never raises an existing
+        // channel's importance from code. A fresh ID is the only way
+        // the HIGH importance above takes effect on installed devices
+        // (per-channel user tweaks on the old ID do not carry over).
+        return getChannelIdByPkg(packageName) + "_" + configuration.channelId("")
+                + "_heads_up";
     }
 
     @RequiresApi(api = Build.VERSION_CODES.O)
