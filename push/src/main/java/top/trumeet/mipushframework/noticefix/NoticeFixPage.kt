@@ -216,133 +216,141 @@ fun NoticeFixPage(onBack: () -> Unit) {
         val bottomPadding = WindowInsets.safeDrawing
             .only(WindowInsetsSides.Bottom)
             .asPaddingValues()
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .padding(top = padding.calculateTopPadding())
                 .fillMaxSize(),
-            contentPadding = PaddingValues(
-                top = Layout.PageVertical,
-                bottom = bottomPadding.calculateBottomPadding() + Layout.PageVertical,
-            ),
-            verticalArrangement = Arrangement.spacedBy(Layout.ListGap),
         ) {
-            item(key = "settings") {
-                Column(
-                        modifier = Modifier.padding(horizontal = Layout.PageHorizontal),
-                        verticalArrangement = Arrangement.spacedBy(Layout.CardGap),
-                    ) {
-                    NoticeGroupCard {
-                        NoticeSwitchRow(
-                            title = stringResource(id = R.string.notice_master),
-                            summary = stringResource(id = R.string.notice_master_summary),
-                            checked = state.master,
-                            onCheckedChange = { state.updateMaster(it) },
-                        )
-                    }
-                    SettingsGroup(title = stringResource(id = R.string.notice_funcs)) {
-                        val sorted = state.funcs.sortedBy { it.order }
-                        sorted.forEachIndexed { index, status ->
-                            NoticeFuncRow(
-                                status = status,
-                                canMoveUp = index > 0,
-                                canMoveDown = index < sorted.lastIndex,
-                                onToggle = { state.setFuncActive(status.funcId, it) },
-                                onMove = { state.moveFunc(status.funcId, it) },
+            // Search expands right under the top bar, above the master
+            // switch, and stays put while the list scrolls.
+            if (searchExpanded) {
+                key(searchSession) {
+                    SearchBar(
+                        stringResource(id = R.string.notice_search_hint),
+                        autoFocus = true,
+                    ) { query = it }
+                }
+            }
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentPadding = PaddingValues(
+                    top = Layout.PageVertical,
+                    bottom = bottomPadding.calculateBottomPadding() + Layout.PageVertical,
+                ),
+                verticalArrangement = Arrangement.spacedBy(Layout.ListGap),
+            ) {
+                item(key = "settings") {
+                    Column(
+                            modifier = Modifier.padding(horizontal = Layout.PageHorizontal),
+                            verticalArrangement = Arrangement.spacedBy(Layout.CardGap),
+                        ) {
+                        NoticeGroupCard {
+                            NoticeSwitchRow(
+                                title = stringResource(id = R.string.notice_master),
+                                summary = stringResource(id = R.string.notice_master_summary),
+                                checked = state.master,
+                                onCheckedChange = { state.updateMaster(it) },
                             )
                         }
-                        NoticeSwitchRow(
-                            title = stringResource(id = R.string.notice_skip_grayscale),
-                            summary = stringResource(id = R.string.notice_skip_grayscale_summary),
-                            checked = state.config.skipGrayscale,
-                            onCheckedChange = { checked ->
-                                state.updateConfig { it.copy(skipGrayscale = checked) }
-                            },
-                        )
-                    }
-                }
-            }
-            item(key = "search") {
-                Column {
-                    if (searchExpanded) {
-                        key(searchSession) {
-                            SearchBar(
-                                stringResource(id = R.string.notice_search_hint),
-                                autoFocus = true,
-                            ) { query = it }
+                        SettingsGroup(title = stringResource(id = R.string.notice_funcs)) {
+                            val sorted = state.funcs.sortedBy { it.order }
+                            sorted.forEachIndexed { index, status ->
+                                NoticeFuncRow(
+                                    status = status,
+                                    canMoveUp = index > 0,
+                                    canMoveDown = index < sorted.lastIndex,
+                                    onToggle = { state.setFuncActive(status.funcId, it) },
+                                    onMove = { state.moveFunc(status.funcId, it) },
+                                )
+                            }
+                            NoticeSwitchRow(
+                                title = stringResource(id = R.string.notice_skip_grayscale),
+                                summary = stringResource(id = R.string.notice_skip_grayscale_summary),
+                                checked = state.config.skipGrayscale,
+                                onCheckedChange = { checked ->
+                                    state.updateConfig { it.copy(skipGrayscale = checked) }
+                                },
+                            )
                         }
                     }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = Layout.PageHorizontal, vertical = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        FilterChip(
-                            selected = filter == CustomFilter.ALL,
-                            onClick = { filter = CustomFilter.ALL },
-                            label = { Text(text = stringResource(id = R.string.notice_filter_all)) },
-                        )
-                        FilterChip(
-                            selected = filter == CustomFilter.USER,
-                            onClick = { filter = CustomFilter.USER },
-                            label = { Text(text = stringResource(id = R.string.notice_filter_user)) },
-                        )
-                        FilterChip(
-                            selected = filter == CustomFilter.SYSTEM,
-                            onClick = { filter = CustomFilter.SYSTEM },
-                            label = { Text(text = stringResource(id = R.string.notice_filter_system)) },
-                        )
-                        FilterChip(
-                            selected = filter == CustomFilter.LIB,
-                            onClick = { filter = CustomFilter.LIB },
-                            label = { Text(text = stringResource(id = R.string.notice_filter_lib)) },
-                        )
-                        FilterChip(
-                            selected = filter == CustomFilter.CUSTOM,
-                            onClick = { filter = CustomFilter.CUSTOM },
-                            label = { Text(text = stringResource(id = R.string.notice_filter_custom)) },
-                        )
-                        FilterChip(
-                            selected = filter == CustomFilter.NO_HANDLE,
-                            onClick = { filter = CustomFilter.NO_HANDLE },
-                            label = { Text(text = stringResource(id = R.string.notice_filter_no_handle)) },
-                        )
+                }
+                item(key = "filters") {
+                    Column {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(horizontal = Layout.PageHorizontal, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            FilterChip(
+                                selected = filter == CustomFilter.ALL,
+                                onClick = { filter = CustomFilter.ALL },
+                                label = { Text(text = stringResource(id = R.string.notice_filter_all)) },
+                            )
+                            FilterChip(
+                                selected = filter == CustomFilter.USER,
+                                onClick = { filter = CustomFilter.USER },
+                                label = { Text(text = stringResource(id = R.string.notice_filter_user)) },
+                            )
+                            FilterChip(
+                                selected = filter == CustomFilter.SYSTEM,
+                                onClick = { filter = CustomFilter.SYSTEM },
+                                label = { Text(text = stringResource(id = R.string.notice_filter_system)) },
+                            )
+                            FilterChip(
+                                selected = filter == CustomFilter.LIB,
+                                onClick = { filter = CustomFilter.LIB },
+                                label = { Text(text = stringResource(id = R.string.notice_filter_lib)) },
+                            )
+                            FilterChip(
+                                selected = filter == CustomFilter.CUSTOM,
+                                onClick = { filter = CustomFilter.CUSTOM },
+                                label = { Text(text = stringResource(id = R.string.notice_filter_custom)) },
+                            )
+                            FilterChip(
+                                selected = filter == CustomFilter.NO_HANDLE,
+                                onClick = { filter = CustomFilter.NO_HANDLE },
+                                label = { Text(text = stringResource(id = R.string.notice_filter_no_handle)) },
+                            )
+                        }
                     }
                 }
-            }
-            if (!state.appsLoaded) {
-                item(key = "loading") {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().padding(32.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = stringResource(id = R.string.notice_loading_apps),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                if (!state.appsLoaded) {
+                    item(key = "loading") {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().padding(32.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(id = R.string.notice_loading_apps),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
-                }
-            } else {
-                items(filteredApps, key = { it.packageName }) { app ->
-                    NoticeGroupCard(modifier = Modifier.padding(horizontal = Layout.PageHorizontal)) {
-                        AppRow(
-                            app = app,
-                            libIcon = state.libraryIcons[app.packageName],
-                            custom = state.customs[app.packageName],
-                            expanded = expandedPkg == app.packageName,
-                            onToggleExpand = {
-                                expandedPkg =
-                                    if (expandedPkg == app.packageName) null else app.packageName
-                            },
-                            onPickImage = {
-                                pickingApp = app
-                                pickLauncher.launch("image/*")
-                            },
-                            onUseLibrary = { state.setCustomFromLibrary(app.packageName, app.label) },
-                            onDeleteCustom = { state.deleteCustom(app.packageName) },
-                            onNoHandleChange = { state.setNoHandle(app.packageName, app.label, it) },
-                        )
+                } else {
+                    items(filteredApps, key = { it.packageName }) { app ->
+                        NoticeGroupCard(modifier = Modifier.padding(horizontal = Layout.PageHorizontal)) {
+                            AppRow(
+                                app = app,
+                                libIcon = state.libraryIcons[app.packageName],
+                                custom = state.customs[app.packageName],
+                                expanded = expandedPkg == app.packageName,
+                                onToggleExpand = {
+                                    expandedPkg =
+                                        if (expandedPkg == app.packageName) null else app.packageName
+                                },
+                                onPickImage = {
+                                    pickingApp = app
+                                    pickLauncher.launch("image/*")
+                                },
+                                onUseLibrary = { state.setCustomFromLibrary(app.packageName, app.label) },
+                                onDeleteCustom = { state.deleteCustom(app.packageName) },
+                                onNoHandleChange = { state.setNoHandle(app.packageName, app.label, it) },
+                            )
+                        }
                     }
                 }
             }

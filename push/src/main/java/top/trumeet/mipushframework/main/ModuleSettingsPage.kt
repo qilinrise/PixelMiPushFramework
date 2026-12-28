@@ -28,7 +28,9 @@ fun ModuleSettings(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val navigate = LocalPageNavigation.current
     ModuleSettingsLayout(R.string.module_settings, onBack) {
-        ModuleStatusGroup()
+        // The custom-icon entry lives below the refresh row on this page;
+        // don't repeat it as a status row inside the module card.
+        ModuleStatusGroup(showNoticeFixStatus = false)
         SettingsItem(title = stringResource(R.string.module_refresh)) {
             scope.launch { controller.read(refresh = true) }
         }
@@ -44,7 +46,10 @@ fun ModuleSettings(onBack: () -> Unit) {
 }
 
 @Composable
-fun ModuleStatusGroup(showSettingsLink: Boolean = false) {
+fun ModuleStatusGroup(
+    showSettingsLink: Boolean = false,
+    showNoticeFixStatus: Boolean = true,
+) {
     val controller = LocalModuleController.current
     val state = controller.snapshot
     val navigate = LocalPageNavigation.current
@@ -68,10 +73,12 @@ fun ModuleStatusGroup(showSettingsLink: Boolean = false) {
                 summary = stringResource(if (state.getBoolean(Api.SYSTEM_READY)) R.string.module_ready else R.string.module_system_missing)
             )
         }
-        SettingsRow(
-            title = stringResource(R.string.notice_title),
-            summary = stringResource(noticeFixStatusSummary(state))
-        )
+        if (showNoticeFixStatus) {
+            SettingsRow(
+                title = stringResource(R.string.notice_title),
+                summary = stringResource(noticeFixStatusSummary(state))
+            )
+        }
         if (showSettingsLink) {
             NavigationRow(title = stringResource(R.string.module_settings)) { navigate(Pages.Module) }
         }
