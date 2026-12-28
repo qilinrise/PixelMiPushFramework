@@ -76,6 +76,11 @@ public class NotificationController {
             getNotificationManagerEx().cancel(packageName, null, groupId.hashCode());
             return;
         }
+        if (latestChild == null) {
+            // Reposting after a child was cancelled: rebuild the header
+            // from the newest remaining child instead of an empty summary.
+            latestChild = latestChildOfGroup(packageName, groupId);
+        }
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context,
                 getExistsChannelId(context, metaInfo, packageName));
@@ -100,7 +105,7 @@ public class NotificationController {
             NotificationCompat.MessagingStyle style =
                     NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(latestChild);
             if (style != null && !style.getMessages().isEmpty()) {
-                if (style.getConversationTitle() != null) {
+                if (title == null && style.getConversationTitle() != null) {
                     title = style.getConversationTitle();
                 }
                 NotificationCompat.MessagingStyle.Message last =
@@ -120,8 +125,32 @@ public class NotificationController {
             if (largeIcon != null) {
                 builder.setLargeIcon(largeIcon);
             }
+            if (latestChild.when > 0) {
+                builder.setWhen(latestChild.when).setShowWhen(true);
+            }
         }
         notify(context, groupId.hashCode(), packageName, builder, metaInfo, true);
+    }
+
+    @Nullable
+    @RequiresApi(api = Build.VERSION_CODES.M)
+    private static Notification latestChildOfGroup(String packageName, String groupId) {
+        StatusBarNotification[] actives =
+                getNotificationManagerEx().getActiveNotifications(packageName);
+        Notification latest = null;
+        if (actives != null) {
+            for (StatusBarNotification active : actives) {
+                Notification notification = active.getNotification();
+                if (!groupId.equals(notification.getGroup())
+                        || (notification.flags & Notification.FLAG_GROUP_SUMMARY) != 0) {
+                    continue;
+                }
+                if (latest == null || notification.when >= latest.when) {
+                    latest = notification;
+                }
+            }
+        }
+        return latest;
     }
 
     @RequiresApi(api = Build.VERSION_CODES.M)
