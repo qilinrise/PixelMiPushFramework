@@ -392,7 +392,10 @@ public class NotificationController {
             notificationBuilder.setLargeIcon(BitmapFactory.decodeResource(pkgContext.getResources(), largeIconId));
         }
 
-        notificationBuilder.setColor(getIconColor(context, packageName));
+        // Do not tint with the app icon's dominant colour: on Pixel the
+        // system paints the small-icon circle with it (QQ turned red),
+        // while the app's own notifications keep the default colour.
+        // An explicitly configured icon colour below still applies.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             IconConfigurations.IconConfig iconConfig = Global.IconConfigurations().get(packageName);
             if (iconConfig != null && iconConfig.isEnabled && iconConfig.isEnabledAll) {
@@ -429,12 +432,14 @@ public class NotificationController {
     }
 
     public static void buildExtraSubText(Context context, String packageName, NotificationCompat.Builder localBuilder, CharSequence text) {
-        if ("".equals(text)) {
+        // Android already shows the app name in the notification header,
+        // so defaulting the subText to the app name duplicates it
+        // ("QQ · QQ · now"). Only an explicit rule subText is shown,
+        // and not when it just repeats the app name.
+        if (text == null || "".equals(text)
+                || TextUtils.equals(text, Global.ApplicationNameCache().getAppName(context, packageName))) {
             localBuilder.setSubText(null);
             return;
-        }
-        if (text == null) {
-            text = Global.ApplicationNameCache().getAppName(context, packageName);
         }
         int color = localBuilder.getColor();
         if (color == Notification.COLOR_DEFAULT) {
