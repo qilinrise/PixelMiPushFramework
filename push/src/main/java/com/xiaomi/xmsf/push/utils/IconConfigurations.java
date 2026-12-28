@@ -98,6 +98,11 @@ public class IconConfigurations {
         return iconConfigs.get(pkg);
     }
 
+    /** All loaded icon library entries, for the NoticeFix provider. */
+    public List<IconConfig> all() {
+        return new ArrayList<>(iconConfigs.values());
+    }
+
     private boolean parseDirectory(Context context, Uri treeUri, List<Pair<DocumentFile, JSONException>> exceptions, List<DocumentFile> loadedFiles) {
         DocumentFile documentFile = DocumentFile.fromTreeUri(context, treeUri);
         if (documentFile == null) {

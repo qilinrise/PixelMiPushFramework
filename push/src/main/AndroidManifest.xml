@@ -90,6 +90,16 @@
                 android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
                 android:theme="@style/Theme.NotificationClick" />
 
+        <!-- NoticeFix data for the PixelMiPush module's SystemUI hook.
+             Exported because SystemUI queries it; read-only, and
+             direct-boot aware so locked-boot notifications still get
+             their icons (data is in device-protected storage). -->
+        <provider
+                android:name="top.trumeet.mipushframework.noticefix.NoticeFixProvider"
+                android:authorities="com.xiaomi.xmsf.provider.noticefix"
+                android:directBootAware="true"
+                android:exported="true" />
+
         <provider
                 android:name="androidx.core.content.FileProvider"
                 android:authorities="top.trumeet.mipushframework.fileprovider"

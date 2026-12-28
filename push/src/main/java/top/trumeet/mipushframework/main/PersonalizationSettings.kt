@@ -28,6 +28,13 @@ internal val personalizations = listOf(
                 PersonalizationStatus(false, R.string.module_config_pending)
             else -> PersonalizationStatus(true, R.string.module_ready)
         }
+    },
+    PersonalizationEntry(R.string.notice_title, Pages.NoticeFix) { state ->
+        when {
+            !state.getBoolean(Api.XMSF_LOADED) -> PersonalizationStatus(false, R.string.module_xmsf_missing)
+            !state.getBoolean(Api.NOTICEFIX_READY) -> PersonalizationStatus(false, R.string.module_style_missing)
+            else -> PersonalizationStatus(true, R.string.module_ready)
+        }
     }
 )
 
