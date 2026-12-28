@@ -211,7 +211,7 @@ fun NoticeFixPage(onBack: () -> Unit) {
                             title = stringResource(id = R.string.notice_master),
                             summary = stringResource(id = R.string.notice_master_summary),
                             checked = state.master,
-                            onCheckedChange = { state.setMaster(it) },
+                            onCheckedChange = { state.updateMaster(it) },
                         )
                     }
                     Text(

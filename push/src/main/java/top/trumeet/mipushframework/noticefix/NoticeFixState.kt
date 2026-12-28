@@ -186,7 +186,7 @@ class NoticeFixState(private val context: Context, private val scope: CoroutineS
 
     // ----- switches --------------------------------------------------------
 
-    fun setMaster(enabled: Boolean) {
+    fun updateMaster(enabled: Boolean) {
         NoticeFixStore.saveMaster(context, enabled)
         master = enabled
     }
