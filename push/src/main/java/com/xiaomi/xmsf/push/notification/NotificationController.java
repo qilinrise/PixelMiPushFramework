@@ -476,18 +476,6 @@ public class NotificationController {
 
     private static void processIcon(Context context, String packageName, NotificationCompat.Builder notificationBuilder, boolean keepLargeIcon) {
         notificationBuilder.setSmallIcon(R.drawable.ic_notifications_black_24dp);
-        if ("com.tencent.mobileqq".equals(packageName)) {
-            // QQ has no bundled icon and no fallback at all: the
-            // framework's ANIP QQ entry is dropped on load (see
-            // IconConfigurations), and QQ's own mipush icon
-            // resources, icon cache and launcher icon must not be
-            // used here either. The QQ small icon comes only from
-            // the user's custom icon or subscription icon library,
-            // applied on the SystemUI side by NoticeFix; when
-            // neither matches, the generic bell placeholder set
-            // above is what shows (a small icon is mandatory).
-            return;
-        }
         if (packageName != null && packageName.equals(context.getPackageName())) {
             // The framework's own notifications keep the redesigned
             // bell; do not fall through to the Xiaomi house logo in
@@ -515,14 +503,19 @@ public class NotificationController {
         // while the app's own notifications keep the default colour.
         // An explicitly configured icon colour below still applies.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            // The icon library takes over globally on the SystemUI
-            // side, where NoticeFix replaces the small icon after
-            // posting, for child and group-summary notifications
-            // alike. What is set here is only the fallback shown
-            // when the library has no match (or NoticeFix is off):
-            // ANIP icon configuration first, then the app's own
-            // mipush icon resources. QQ is the one exception,
-            // handled above: no bundled icon, no fallback.
+            // Icon order: the user's custom icon, then the
+            // subscription icon library (both applied on the
+            // SystemUI side by NoticeFix after posting, for child
+            // and group-summary notifications alike), then what is
+            // set here as the fallback when neither matches (or
+            // NoticeFix is off): ANIP icon configuration first,
+            // then the app's own mipush notification icon
+            // resources, icon cache and launcher icon. The
+            // framework's bundled ANIP QQ entry is deleted on load
+            // and never enters the library (see
+            // IconConfigurations), so for QQ this fallback is QQ's
+            // own notification icon, exactly as the app itself
+            // would show it.
             IconConfigurations.IconConfig iconConfig = Global.IconConfigurations().get(packageName);
             if (iconConfig != null && iconConfig.isEnabled && iconConfig.isEnabledAll) {
                 Bitmap iconBitmap = iconConfig.bitmap();
