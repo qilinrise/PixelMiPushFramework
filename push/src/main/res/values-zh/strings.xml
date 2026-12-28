@@ -319,8 +319,6 @@
     <string name="notice_func_auto_summary">把不符合灰度规范的图标转为单色图标</string>
     <string name="notice_skip_grayscale">跳过灰度图标</string>
     <string name="notice_skip_grayscale_summary">图标已符合灰度规范的通知完全不做处理</string>
-    <string name="notice_refresh">刷新</string>
-    <string name="notice_refreshed">已刷新，下一条通知生效</string>
     <string name="notice_restart_systemui">重启系统界面</string>
     <string name="notice_restart_confirm">现在重启系统界面？状态栏与导航栏会短暂重新加载。</string>
     <string name="notice_confirm">确定</string>
