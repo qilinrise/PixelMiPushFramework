@@ -11,6 +11,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -23,6 +24,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
 import androidx.core.graphics.ColorUtils;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.IconCompat;
 
 import com.elvishew.xlog.Logger;
@@ -570,6 +572,18 @@ public class NotificationController {
         );
 
         localBuilder.setContentIntent(notifyPendingIntent);
+
+        // Same redesigned bell as the large icon, rendered from the
+        // vector so small and large stay one design.
+        android.graphics.drawable.Drawable bell =
+                ContextCompat.getDrawable(context, R.drawable.ic_notifications_black_24dp);
+        if (bell != null) {
+            int size = 192;
+            Bitmap largeIcon = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            bell.setBounds(0, 0, size, size);
+            bell.draw(new Canvas(largeIcon));
+            localBuilder.setLargeIcon(largeIcon);
+        }
 
         NotificationController.publish(context, new PushMetaInfo(), id, packageName, localBuilder);
     }
