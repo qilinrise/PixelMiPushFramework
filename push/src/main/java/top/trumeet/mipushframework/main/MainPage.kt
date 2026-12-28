@@ -258,7 +258,7 @@ private fun MainAppsPreview() {
         if (tab == Screen.Apps.route) {
             Column {
                 val onValueChange: (String) -> Unit = {}
-                SearchBar(stringResource(R.string.action_search), onValueChange)
+                SearchBar(stringResource(R.string.action_search), onValueChange = onValueChange)
                 ApplicationListPreview()
             }
         }
