@@ -99,6 +99,7 @@ fun NoticeFixPage(onBack: () -> Unit) {
     var confirmRestart by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
     var confirmClearSubscription by remember { mutableStateOf(false) }
+    var showSubscription by remember { mutableStateOf(false) }
     var subscriptionUrlInput by remember(state.subscriptionUrl) {
         mutableStateOf(state.subscriptionUrl)
     }
@@ -184,6 +185,7 @@ fun NoticeFixPage(onBack: () -> Unit) {
                     // Icon glyph right edge lands 16 dp from the edge.
                     Box(modifier = Modifier.padding(end = 4.dp)) {
                         NoticeTopMenu(
+                            onSubscription = { showSubscription = true },
                             onImport = { importLauncher.launch("application/json") },
                             onClear = { confirmClear = true },
                             onRestart = { confirmRestart = true },
@@ -239,78 +241,6 @@ fun NoticeFixPage(onBack: () -> Unit) {
                                 state.updateConfig { it.copy(skipGrayscale = checked) }
                             },
                         )
-                    }
-                    SettingsGroup(title = stringResource(id = R.string.notice_subscription)) {
-                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                            OutlinedTextField(
-                                value = subscriptionUrlInput,
-                                onValueChange = { subscriptionUrlInput = it },
-                                singleLine = true,
-                                placeholder = {
-                                    Text(text = stringResource(id = R.string.notice_subscription_hint))
-                                },
-                                shape = RoundedCornerShape(50),
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = if (state.subscriptionUpdatedAt > 0L) {
-                                    stringResource(
-                                        id = R.string.notice_subscription_status,
-                                        state.subscriptionCount,
-                                        java.text.DateFormat.getDateTimeInstance()
-                                            .format(java.util.Date(state.subscriptionUpdatedAt)),
-                                    )
-                                } else {
-                                    stringResource(id = R.string.notice_subscription_never)
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                if (state.subscriptionLoading) {
-                                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                }
-                                TextButton(
-                                    onClick = { confirmClearSubscription = true },
-                                    enabled = !state.subscriptionLoading &&
-                                        state.subscriptionCount > 0,
-                                ) {
-                                    Text(text = stringResource(id = R.string.notice_subscription_clear))
-                                }
-                                TextButton(
-                                    onClick = {
-                                        state.updateSubscription(subscriptionUrlInput) { count, error ->
-                                            scope.launch {
-                                                snackbar.showSnackbar(
-                                                    when {
-                                                        count != null -> context.getString(
-                                                            R.string.notice_subscription_done,
-                                                            count,
-                                                        )
-                                                        error != null -> context.getString(
-                                                            R.string.notice_subscription_failed,
-                                                            error,
-                                                        )
-                                                        else -> context.getString(
-                                                            R.string.notice_subscription_empty_url,
-                                                        )
-                                                    },
-                                                )
-                                            }
-                                        }
-                                    },
-                                    enabled = !state.subscriptionLoading,
-                                ) {
-                                    Text(text = stringResource(id = R.string.notice_subscription_update))
-                                }
-                            }
-                        }
                     }
                 }
             }
@@ -395,6 +325,85 @@ fun NoticeFixPage(onBack: () -> Unit) {
         }
     }
 
+    if (showSubscription) {
+        AlertDialog(
+            onDismissRequest = { showSubscription = false },
+            title = { Text(text = stringResource(id = R.string.notice_subscription)) },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = subscriptionUrlInput,
+                        onValueChange = { subscriptionUrlInput = it },
+                        singleLine = true,
+                        placeholder = {
+                            Text(text = stringResource(id = R.string.notice_subscription_hint))
+                        },
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = if (state.subscriptionUpdatedAt > 0L) {
+                            stringResource(
+                                id = R.string.notice_subscription_status,
+                                state.subscriptionCount,
+                                java.text.DateFormat.getDateTimeInstance()
+                                    .format(java.util.Date(state.subscriptionUpdatedAt)),
+                            )
+                        } else {
+                            stringResource(id = R.string.notice_subscription_never)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (state.subscriptionLoading) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        state.updateSubscription(subscriptionUrlInput) { count, error ->
+                            scope.launch {
+                                snackbar.showSnackbar(
+                                    when {
+                                        count != null -> context.getString(
+                                            R.string.notice_subscription_done, count,
+                                        )
+                                        error != null -> context.getString(
+                                            R.string.notice_subscription_failed, error,
+                                        )
+                                        else -> context.getString(
+                                            R.string.notice_subscription_empty_url,
+                                        )
+                                    },
+                                )
+                                if (count != null) showSubscription = false
+                            }
+                        }
+                    },
+                    enabled = !state.subscriptionLoading,
+                ) { Text(text = stringResource(id = R.string.notice_subscription_update)) }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(
+                        onClick = {
+                            showSubscription = false
+                            confirmClearSubscription = true
+                        },
+                        enabled = !state.subscriptionLoading && state.subscriptionCount > 0,
+                    ) { Text(text = stringResource(id = R.string.notice_subscription_clear)) }
+                    TextButton(onClick = { showSubscription = false }) {
+                        Text(text = stringResource(id = R.string.notice_cancel))
+                    }
+                }
+            },
+        )
+    }
+
     if (confirmRestart) {
         val sent = stringResource(id = R.string.notice_restart_sent)
         val failed = stringResource(id = R.string.notice_restart_failed)
@@ -473,7 +482,7 @@ fun NoticeFixPage(onBack: () -> Unit) {
 }
 
 @Composable
-private fun NoticeTopMenu(onImport: () -> Unit, onClear: () -> Unit, onRestart: () -> Unit) {
+private fun NoticeTopMenu(onSubscription: () -> Unit, onImport: () -> Unit, onClear: () -> Unit, onRestart: () -> Unit) {
     var openMenu by remember { mutableStateOf(false) }
     IconButton(onClick = { openMenu = true }) {
         Icon(imageVector = Icons.Filled.MoreVert, contentDescription = "More")
@@ -484,6 +493,13 @@ private fun NoticeTopMenu(onImport: () -> Unit, onClear: () -> Unit, onRestart: 
         modifier = Modifier.requiredWidth(200.dp),
         shape = RoundedCornerShape(20.dp),
     ) {
+        DropdownMenuItem(
+            text = { Text(text = stringResource(id = R.string.notice_subscription)) },
+            onClick = {
+                openMenu = false
+                onSubscription()
+            },
+        )
         DropdownMenuItem(
             text = { Text(text = stringResource(id = R.string.notice_import)) },
             onClick = {

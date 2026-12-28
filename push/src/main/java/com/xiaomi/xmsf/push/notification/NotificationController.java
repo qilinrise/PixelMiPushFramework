@@ -273,6 +273,8 @@ public class NotificationController {
 
         CustomConfiguration configuration = XMPushUtils.getConfiguration(metaInfo);
         String iconUri = configuration.notificationLargeIconUri(null);
+        if (iconUri == null) iconUri = configuration.conversationIcon(null);
+        if (iconUri == null) iconUri = configuration.conversationSenderIcon(null);
         Bitmap largeIcon = getLargeIcon(context, metaInfo, iconUri);
         if (largeIcon != null) {
             notificationBuilder.setLargeIcon(largeIcon);
@@ -459,6 +461,12 @@ public class NotificationController {
 
     private static void processIcon(Context context, String packageName, NotificationCompat.Builder notificationBuilder, boolean keepLargeIcon) {
         notificationBuilder.setSmallIcon(R.drawable.ic_notifications_black_24dp);
+        if (packageName != null && packageName.equals(context.getPackageName())) {
+            // The framework's own notifications keep the redesigned
+            // bell; do not fall through to the Xiaomi house logo in
+            // the mipush icon resources or an ANIP library entry.
+            return;
+        }
 
         // refer: https://dev.mi.com/console/doc/detail?pId=2625#_5_0
         Context pkgContext = null;
@@ -470,11 +478,10 @@ public class NotificationController {
         int largeIconId = getIconId(context, packageName, NOTIFICATION_LARGE_ICON);
         int smallIconId = getIconId(context, packageName, NOTIFICATION_SMALL_ICON);
 
-        // A group summary already carries the latest child's large icon
-        // (contact avatar); do not overwrite it with the app icon.
-        if (largeIconId > 0 && !keepLargeIcon) {
-            notificationBuilder.setLargeIcon(BitmapFactory.decodeResource(pkgContext.getResources(), largeIconId));
-        }
+        // The large icon slot is the contact avatar (set by the caller
+        // from the rule/conversation icon). Never fill it with the
+        // app's own icon: that turned the notification into an
+        // icon-only card with no avatar frame.
 
         // Do not tint with the app icon's dominant colour: on Pixel the
         // system paints the small-icon circle with it (QQ turned red),
@@ -494,7 +501,8 @@ public class NotificationController {
                 Bitmap iconBitmap = iconConfig.bitmap();
                 if (iconBitmap != null) {
                     notificationBuilder.setSmallIcon(IconCompat.createWithBitmap(iconBitmap));
-                    notificationBuilder.setColor(iconConfig.color());
+                    // No iconColor tint: icons show exactly as authored,
+                    // never recoloured into a coloured circle.
                     return;
                 }
             }
@@ -511,7 +519,6 @@ public class NotificationController {
             Bitmap iconBitmap = iconConfig == null ? null : iconConfig.bitmap();
             if (iconBitmap != null && iconConfig.isEnabled) {
                 notificationBuilder.setSmallIcon(IconCompat.createWithBitmap(iconBitmap));
-                notificationBuilder.setColor(iconConfig.color());
                 return;
             }
 
@@ -557,8 +564,12 @@ public class NotificationController {
         NotificationCompat.BigTextStyle style = new NotificationCompat.BigTextStyle();
         style.bigText(description);
         style.setBigContentTitle(title);
-        style.setSummaryText(description);
         localBuilder.setStyle(style);
+        localBuilder.setContentTitle(title);
+        localBuilder.setContentText(description);
+        // The framework's own icon, not the Xiaomi house logo the
+        // generic publish path would pick from mipush resources.
+        localBuilder.setSmallIcon(R.drawable.ic_notifications_black_24dp);
         localBuilder.setWhen(System.currentTimeMillis());
         localBuilder.setShowWhen(true);
 
