@@ -314,7 +314,6 @@
     <string name="notice_summary">为所有通知应用自定义、图标库与自动修复小图标</string>
     <string name="notice_master">启用自定义通知图标</string>
     <string name="notice_master_summary">SystemUI 图标处理管线的总开关</string>
-    <string name="notice_mutex_note">不要与 HMSPush 的自定义通知图标同时开启：两者会在 SystemUI 里重复改写同一条通知。</string>
     <string name="notice_funcs">图标策略</string>
     <string name="notice_func_custom">自定义图标</string>
     <string name="notice_func_custom_summary">使用为该应用设置的自定义图标</string>
@@ -359,7 +358,6 @@
     <string name="notice_clear_confirm">删除全部自定义图标与不处理标记？</string>
     <string name="notice_cleared">自定义图标已清空</string>
     <string name="notice_subscription">图标订阅</string>
-    <string name="notice_subscription_summary">从订阅 URL 拉取图标库（JSON 数组，兼容 HMSPush/NoticeFix 格式）。订阅图标并入图标库，同应用时优先于内置图标。</string>
     <string name="notice_subscription_hint">https://example.com/icons.json</string>
     <string name="notice_subscription_status">已订阅 %1$d 个图标，上次更新 %2$s</string>
     <string name="notice_subscription_never">尚未更新</string>

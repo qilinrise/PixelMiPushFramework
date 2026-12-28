@@ -256,7 +256,15 @@ public class MyMIPushNotificationHelper {
         notificationBuilder.setWhen(metaInfo.getMessageTs());
         notificationBuilder.setShowWhen(true);
 
-        String group = getGroupName(context, container);
+        // QQ notifications are per-conversation (MessagingStyle) cards in
+        // the app itself. Grouping every QQ push into one package group
+        // collapses them into an empty summary whose header SystemUI
+        // synthesises as a plain title/text list with a monochrome small
+        // icon and no avatar. Leave QQ ungrouped so each conversation
+        // keeps the app's default layout; messages of one conversation
+        // still accumulate into its MessagingStyle notification.
+        String group = "com.tencent.mobileqq".equals(packageName)
+                ? null : getGroupName(context, container);
         notificationBuilder.setGroup(group);
 
         Intent intentExtra = new Intent();

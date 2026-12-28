@@ -60,8 +60,15 @@ public class NotificationController {
     }
 
 
+    private static final String QQ_PACKAGE = "com.tencent.mobileqq";
+
     @TargetApi(Build.VERSION_CODES.N)
     private static void updateSummaryNotification(Context context, PushMetaInfo metaInfo, String packageName, String groupId) {
+        updateSummaryNotification(context, metaInfo, packageName, groupId, null);
+    }
+
+    @TargetApi(Build.VERSION_CODES.N)
+    private static void updateSummaryNotification(Context context, PushMetaInfo metaInfo, String packageName, String groupId, Notification latestChild) {
         if (groupId == null) {
             return;
         }
@@ -77,6 +84,43 @@ public class NotificationController {
         builder.setCategory(Notification.CATEGORY_EVENT)
                 .setGroupSummary(true)
                 .setGroup(groupId);
+        // An empty summary makes SystemUI synthesise the collapsed group
+        // header from the children: a plain list of "title text" lines
+        // with no avatar. Carry the latest child's title, text and large
+        // icon (the contact avatar) instead, so the collapsed group
+        // looks like the app's own notification: coloured small icon on
+        // the left, title over content, avatar on the right. Expanding
+        // the group still lists every child.
+        if (latestChild != null) {
+            Bundle extras = NotificationCompat.getExtras(latestChild);
+            CharSequence title = extras == null ? null
+                    : extras.getCharSequence(NotificationCompat.EXTRA_TITLE);
+            CharSequence text = extras == null ? null
+                    : extras.getCharSequence(NotificationCompat.EXTRA_TEXT);
+            NotificationCompat.MessagingStyle style =
+                    NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(latestChild);
+            if (style != null && !style.getMessages().isEmpty()) {
+                if (style.getConversationTitle() != null) {
+                    title = style.getConversationTitle();
+                }
+                NotificationCompat.MessagingStyle.Message last =
+                        style.getMessages().get(style.getMessages().size() - 1);
+                if (last.getText() != null) {
+                    text = last.getText();
+                }
+            }
+            if (title != null) {
+                builder.setContentTitle(title);
+            }
+            if (text != null) {
+                builder.setContentText(text);
+            }
+            Bitmap largeIcon = extras == null ? null
+                    : extras.getParcelable(NotificationCompat.EXTRA_LARGE_ICON);
+            if (largeIcon != null) {
+                builder.setLargeIcon(largeIcon);
+            }
+        }
         notify(context, groupId.hashCode(), packageName, builder, metaInfo, true);
     }
 
@@ -113,7 +157,7 @@ public class NotificationController {
 
         Notification notification = notify(context, notificationId, packageName, notificationBuilder, metaInfo, false);
 
-        updateSummaryNotification(context, metaInfo, packageName, notification.getGroup());
+        updateSummaryNotification(context, metaInfo, packageName, notification.getGroup(), notification);
     }
 
     @NonNull
@@ -196,7 +240,7 @@ public class NotificationController {
         extras.putString("target_package", packageName);
         notificationBuilder.addExtras(extras);
 
-        processIcon(context, packageName, notificationBuilder);
+        processIcon(context, packageName, notificationBuilder, isSummary);
 
         CustomConfiguration configuration = XMPushUtils.getConfiguration(metaInfo);
         String iconUri = configuration.notificationLargeIconUri(null);
@@ -376,6 +420,10 @@ public class NotificationController {
 
 
     public static void processIcon(Context context, String packageName, NotificationCompat.Builder notificationBuilder) {
+        processIcon(context, packageName, notificationBuilder, false);
+    }
+
+    private static void processIcon(Context context, String packageName, NotificationCompat.Builder notificationBuilder, boolean keepLargeIcon) {
         notificationBuilder.setSmallIcon(R.drawable.ic_notifications_black_24dp);
 
         // refer: https://dev.mi.com/console/doc/detail?pId=2625#_5_0
@@ -388,7 +436,9 @@ public class NotificationController {
         int largeIconId = getIconId(context, packageName, NOTIFICATION_LARGE_ICON);
         int smallIconId = getIconId(context, packageName, NOTIFICATION_SMALL_ICON);
 
-        if (largeIconId > 0) {
+        // A group summary already carries the latest child's large icon
+        // (contact avatar); do not overwrite it with the app icon.
+        if (largeIconId > 0 && !keepLargeIcon) {
             notificationBuilder.setLargeIcon(BitmapFactory.decodeResource(pkgContext.getResources(), largeIconId));
         }
 
@@ -397,6 +447,19 @@ public class NotificationController {
         // while the app's own notifications keep the default colour.
         // An explicitly configured icon colour below still applies.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            // QQ ships its own coloured mipush small icon (the penguin on
+            // white its own notifications use). The icon-configuration
+            // bitmap for QQ is a monochrome silhouette, which SystemUI
+            // renders as a grey circle; prefer QQ's own resource so push
+            // notifications match the app's default style.
+            if (QQ_PACKAGE.equals(packageName) && smallIconId > 0) {
+                notificationBuilder.setSmallIcon(IconCompat.createWithResource(pkgContext, smallIconId));
+                return;
+            }
+            if (QQ_PACKAGE.equals(packageName) && largeIconId > 0) {
+                notificationBuilder.setSmallIcon(IconCompat.createWithResource(pkgContext, largeIconId));
+                return;
+            }
             IconConfigurations.IconConfig iconConfig = Global.IconConfigurations().get(packageName);
             if (iconConfig != null && iconConfig.isEnabled && iconConfig.isEnabledAll) {
                 Bitmap iconBitmap = iconConfig.bitmap();

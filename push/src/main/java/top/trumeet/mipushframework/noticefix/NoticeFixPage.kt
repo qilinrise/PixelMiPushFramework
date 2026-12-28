@@ -69,6 +69,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.trumeet.mipushframework.component.SearchBar
+import top.trumeet.mipushframework.component.SettingsGroup
+import top.trumeet.ui.theme.Layout
 
 private enum class CustomFilter { ALL, USER, SYSTEM, LIB, CUSTOM, NO_HANDLE }
 
@@ -200,12 +202,16 @@ fun NoticeFixPage(onBack: () -> Unit) {
                 .padding(top = padding.calculateTopPadding())
                 .fillMaxSize(),
             contentPadding = PaddingValues(
-                bottom = bottomPadding.calculateBottomPadding() + 12.dp,
+                top = Layout.PageVertical,
+                bottom = bottomPadding.calculateBottomPadding() + Layout.PageVertical,
             ),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(Layout.ListGap),
         ) {
             item(key = "settings") {
-                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                Column(
+                        modifier = Modifier.padding(horizontal = Layout.PageHorizontal),
+                        verticalArrangement = Arrangement.spacedBy(Layout.CardGap),
+                    ) {
                     NoticeGroupCard {
                         NoticeSwitchRow(
                             title = stringResource(id = R.string.notice_master),
@@ -214,17 +220,9 @@ fun NoticeFixPage(onBack: () -> Unit) {
                             onCheckedChange = { state.updateMaster(it) },
                         )
                     }
-                    Text(
-                        text = stringResource(id = R.string.notice_mutex_note),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
-                    )
-                    NoticeSectionTitle(stringResource(id = R.string.notice_funcs))
-                    NoticeGroupCard {
+                    SettingsGroup(title = stringResource(id = R.string.notice_funcs)) {
                         val sorted = state.funcs.sortedBy { it.order }
                         sorted.forEachIndexed { index, status ->
-                            if (index > 0) NoticeGroupDivider()
                             NoticeFuncRow(
                                 status = status,
                                 canMoveUp = index > 0,
@@ -233,7 +231,6 @@ fun NoticeFixPage(onBack: () -> Unit) {
                                 onMove = { state.moveFunc(status.funcId, it) },
                             )
                         }
-                        NoticeGroupDivider()
                         NoticeSwitchRow(
                             title = stringResource(id = R.string.notice_skip_grayscale),
                             summary = stringResource(id = R.string.notice_skip_grayscale_summary),
@@ -243,15 +240,8 @@ fun NoticeFixPage(onBack: () -> Unit) {
                             },
                         )
                     }
-                    NoticeSectionTitle(stringResource(id = R.string.notice_subscription))
-                    NoticeGroupCard {
+                    SettingsGroup(title = stringResource(id = R.string.notice_subscription)) {
                         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                            Text(
-                                text = stringResource(id = R.string.notice_subscription_summary),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
                             OutlinedTextField(
                                 value = subscriptionUrlInput,
                                 onValueChange = { subscriptionUrlInput = it },
@@ -331,7 +321,7 @@ fun NoticeFixPage(onBack: () -> Unit) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                            .padding(horizontal = Layout.PageHorizontal, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         FilterChip(
@@ -381,7 +371,7 @@ fun NoticeFixPage(onBack: () -> Unit) {
                 }
             } else {
                 items(filteredApps, key = { it.packageName }) { app ->
-                    NoticeGroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    NoticeGroupCard(modifier = Modifier.padding(horizontal = Layout.PageHorizontal)) {
                         AppRow(
                             app = app,
                             libIcon = state.libraryIcons[app.packageName],
@@ -556,7 +546,7 @@ private fun AppRow(
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = app.label, style = MaterialTheme.typography.bodyLarge)
+                Text(text = app.label, style = MaterialTheme.typography.titleMedium)
                 Text(
                     text = app.packageName,
                     style = MaterialTheme.typography.bodyMedium,

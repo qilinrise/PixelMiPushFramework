@@ -336,7 +336,6 @@ This usually means the application registered and then unregistered again — tu
     <string name="notice_summary">Custom, library and auto-fixed small icons for all notifications</string>
     <string name="notice_master">Enable custom notification icons</string>
     <string name="notice_master_summary">Master switch for the whole icon pipeline in SystemUI</string>
-    <string name="notice_mutex_note">Do not enable this together with the HMSPush custom notification icon feature: both rewrite the same notifications in SystemUI.</string>
     <string name="notice_funcs">Icon strategies</string>
     <string name="notice_func_custom">Custom icon</string>
     <string name="notice_func_custom_summary">Use the custom icon set for the app</string>
@@ -381,7 +380,6 @@ This usually means the application registered and then unregistered again — tu
     <string name="notice_clear_confirm">Delete all custom icons and do-not-handle flags?</string>
     <string name="notice_cleared">Custom icons cleared</string>
     <string name="notice_subscription">Icon subscription</string>
-    <string name="notice_subscription_summary">Pull library icons from a subscription URL (JSON array, HMSPush/NoticeFix format supported). Subscribed icons join the library and win over built-in ones for the same app.</string>
     <string name="notice_subscription_hint">https://example.com/icons.json</string>
     <string name="notice_subscription_status">%1$d subscribed icons, last updated %2$s</string>
     <string name="notice_subscription_never">Not updated yet</string>

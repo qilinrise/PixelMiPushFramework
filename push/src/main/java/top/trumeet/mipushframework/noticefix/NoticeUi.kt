@@ -1,74 +1,48 @@
 package top.trumeet.mipushframework.noticefix
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.xiaomi.xmsf.R
+import top.trumeet.mipushframework.component.SectionHeader
+import top.trumeet.mipushframework.component.SettingsCard
+import top.trumeet.mipushframework.component.SettingsItem
+import top.trumeet.mipushframework.component.SettingsRow
 
 /**
- * Shared building blocks for the NoticeFix screens, following the grouped
- * card style Sun picked: large-radius cards grouping related rows, thin
- * M3-style dividers between rows, and switches with a check/close thumb.
+ * NoticeFix rows are the framework's own settings components
+ * (SettingsGroup/SettingsCard/SettingsItem/SettingsRow and the shared
+ * Layout tokens), so this page lines up with module settings and the QQ
+ * notification settings instead of carrying its own card, divider,
+ * switch and type styles.
  */
 
 @Composable
 fun NoticeSectionTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp),
-    )
+    SectionHeader(text)
 }
 
 @Composable
 fun NoticeGroupCard(
     modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
-    ) {
-        Column(content = content)
-    }
+    SettingsCard(modifier = modifier, content = content)
 }
 
-@Composable
-fun NoticeGroupDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-    )
-}
-
-/** M3 switch with a check/close icon inside the thumb, as in the reference UI. */
+/** The framework's plain M3 switch, as used by every other settings page. */
 @Composable
 fun CheckSwitch(
     checked: Boolean,
@@ -79,13 +53,6 @@ fun CheckSwitch(
         checked = checked,
         onCheckedChange = onCheckedChange,
         enabled = enabled,
-        thumbContent = {
-            Icon(
-                imageVector = if (checked) Icons.Filled.Check else Icons.Filled.Close,
-                contentDescription = null,
-                modifier = Modifier.size(SwitchDefaults.IconSize),
-            )
-        },
     )
 }
 
@@ -97,18 +64,15 @@ fun NoticeSwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    ListItem(
-        modifier = Modifier.clickable { onCheckedChange(!checked) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        headlineContent = { Text(text = title) },
-        supportingContent = summary?.let { { Text(text = it) } },
-        leadingContent = icon?.let {
-            { Icon(imageVector = it, contentDescription = null) }
-        },
-        trailingContent = {
-            CheckSwitch(checked = checked, onCheckedChange = onCheckedChange)
-        },
-    )
+    // Same construction as the QQ notification settings switches: the row
+    // click toggles, the switch itself is display-only.
+    SettingsItem(
+        title = title,
+        summary = summary,
+        checked = checked,
+    ) {
+        onCheckedChange(!checked)
+    }
 }
 
 /** One strategy row of the icon rules: name, description, reorder buttons, switch. */
@@ -124,27 +88,20 @@ fun NoticeFuncRow(
         NoticeIconFunc.fromId(status.funcId)
     ) {
         NoticeIconFunc.CUSTOM ->
-            Pair(com.xiaomi.xmsf.R.string.notice_func_custom, com.xiaomi.xmsf.R.string.notice_func_custom_summary)
+            Pair(R.string.notice_func_custom, R.string.notice_func_custom_summary)
         NoticeIconFunc.LIB ->
-            Pair(com.xiaomi.xmsf.R.string.notice_func_lib, com.xiaomi.xmsf.R.string.notice_func_lib_summary)
+            Pair(R.string.notice_func_lib, R.string.notice_func_lib_summary)
         NoticeIconFunc.AUTO ->
-            Pair(com.xiaomi.xmsf.R.string.notice_func_auto, com.xiaomi.xmsf.R.string.notice_func_auto_summary)
+            Pair(R.string.notice_func_auto, R.string.notice_func_auto_summary)
         null ->
-            Pair(com.xiaomi.xmsf.R.string.notice_func_custom, com.xiaomi.xmsf.R.string.notice_func_custom_summary)
+            Pair(R.string.notice_func_custom, R.string.notice_func_custom_summary)
     }
-    ListItem(
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        headlineContent = {
-            Text(text = androidx.compose.ui.res.stringResource(id = titleRes))
-        },
-        supportingContent = {
-            Text(text = androidx.compose.ui.res.stringResource(id = summaryRes))
-        },
-        trailingContent = {
-            androidx.compose.foundation.layout.Row(
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            ) {
-                androidx.compose.material3.IconButton(
+    SettingsRow(
+        title = stringResource(id = titleRes),
+        summary = stringResource(id = summaryRes),
+        trailing = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
                     onClick = { onMove(-1) },
                     enabled = canMoveUp,
                 ) {
@@ -153,7 +110,7 @@ fun NoticeFuncRow(
                         contentDescription = null,
                     )
                 }
-                androidx.compose.material3.IconButton(
+                IconButton(
                     onClick = { onMove(1) },
                     enabled = canMoveDown,
                 ) {
@@ -162,7 +119,11 @@ fun NoticeFuncRow(
                         contentDescription = null,
                     )
                 }
-                CheckSwitch(checked = status.active, onCheckedChange = onToggle)
+                Spacer(Modifier.width(8.dp))
+                Switch(
+                    checked = status.active,
+                    onCheckedChange = onToggle,
+                )
             }
         },
     )
@@ -176,22 +137,21 @@ fun NoticeActionRow(
     icon: ImageVector? = null,
     onClick: () -> Unit,
 ) {
-    ListItem(
-        modifier = Modifier.clickable { onClick() },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        headlineContent = { Text(text = title) },
-        supportingContent = summary?.let { { Text(text = it) } },
-        leadingContent = icon?.let {
+    SettingsRow(
+        title = title,
+        summary = summary,
+        leading = icon?.let {
             { Icon(imageVector = it, contentDescription = null) }
         },
-        trailingContent = value?.let {
+        trailing = value?.let {
             {
-                Text(
+                androidx.compose.material3.Text(
                     text = it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
+        onClick = onClick,
     )
 }
