@@ -60,8 +60,6 @@ public class NotificationController {
     }
 
 
-    private static final String QQ_PACKAGE = "com.tencent.mobileqq";
-
     @TargetApi(Build.VERSION_CODES.N)
     private static void updateSummaryNotification(Context context, PushMetaInfo metaInfo, String packageName, String groupId) {
         updateSummaryNotification(context, metaInfo, packageName, groupId, null);
@@ -481,19 +479,14 @@ public class NotificationController {
         // while the app's own notifications keep the default colour.
         // An explicitly configured icon colour below still applies.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            // QQ ships its own coloured mipush small icon (the penguin on
-            // white its own notifications use). The icon-configuration
-            // bitmap for QQ is a monochrome silhouette, which SystemUI
-            // renders as a grey circle; prefer QQ's own resource so push
-            // notifications match the app's default style.
-            if (QQ_PACKAGE.equals(packageName) && smallIconId > 0) {
-                notificationBuilder.setSmallIcon(IconCompat.createWithResource(pkgContext, smallIconId));
-                return;
-            }
-            if (QQ_PACKAGE.equals(packageName) && largeIconId > 0) {
-                notificationBuilder.setSmallIcon(IconCompat.createWithResource(pkgContext, largeIconId));
-                return;
-            }
+            // No per-app special cases here (QQ included): the icon
+            // library takes over globally on the SystemUI side, where
+            // NoticeFix replaces the small icon after posting, for
+            // child and group-summary notifications alike. What is
+            // set here is only the fallback shown when the library
+            // has no match (or NoticeFix is off): ANIP icon
+            // configuration first, then the app's own mipush icon
+            // resources, which are kept, not deleted.
             IconConfigurations.IconConfig iconConfig = Global.IconConfigurations().get(packageName);
             if (iconConfig != null && iconConfig.isEnabled && iconConfig.isEnabledAll) {
                 Bitmap iconBitmap = iconConfig.bitmap();
