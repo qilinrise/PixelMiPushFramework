@@ -269,7 +269,7 @@
 
 
     <string name="module_settings">模块设置</string>
-    <string name="module_settings_summary">查看模块状态和个性化设置</string>
+    <string name="module_settings_summary">查看模块状态和自定义通知图标</string>
     <string name="module_status">增强模块</string>
     <string name="module_checking">正在检查</string>
     <string name="module_checking_summary">正在获取模块工作状态</string>
@@ -278,7 +278,6 @@
     <string name="module_update_required">当前版本的 Pixel MiPush 暂不支持这些设置。请更新模块后重新检查。</string>
     <string name="module_status_xmsf">推送服务增强</string>
     <string name="module_status_system">系统通知增强</string>
-    <string name="module_personalizations">个性化设置</string>
     <string name="module_loaded">已加载</string>
     <string name="module_ready">已就绪</string>
     <string name="module_xmsf_missing">尚未检测到。请在模块作用域中勾选推送服务，然后重启设备。</string>
@@ -286,27 +285,64 @@
     <string name="module_style_missing">样式增强尚未完整加载。请确认设备为受支持的 Pixel，并勾选系统界面作用域后重启。</string>
     <string name="module_config_pending">设置暂时无法同步，请重新检查模块状态。</string>
     <string name="module_refresh">重新检查模块状态</string>
-    <string name="module_qq_settings">QQ 通知定制</string>
-    <string name="module_qq_scope">默认开启。更改对后续通知生效，已有通知需重新发布。</string>
-    <string name="module_qq_badge">使用 QQ 通知角标</string>
-    <string name="module_qq_badge_summary">在头像右下角显示通知图标</string>
-    <string name="module_qq_geometry">放大 QQ 会话头像</string>
-    <string name="module_qq_geometry_summary">使用更大的头像，调整角标位置与间距</string>
-    <string name="module_qq_summary">简化 QQ 汇总通知</string>
-    <string name="module_qq_summary_summary">移除汇总通知中的重复副标题</string>
-    <string name="module_save_error">模块设置保存失败，请重新检查模块状态后再试。</string>
     <string name="event_history_load_error">暂时无法加载记录，请重试。</string>
-    <string name="module_personalization_mixed">%1$s · %2$s</string>
-    <plurals name="module_personalization_ready">
-        <item quantity="one">%d 项正常</item>
-        <item quantity="other">%d 项正常</item>
-    </plurals>
-    <plurals name="module_personalization_not_ready">
-        <item quantity="one">%d 项未就绪</item>
-        <item quantity="other">%d 项未就绪</item>
-    </plurals>
-    <plurals name="module_personalization_unknown">
-        <item quantity="one">%d 项待检测</item>
-        <item quantity="other">%d 项待检测</item>
-    </plurals>
+
+    <string name="notice_title">自定义通知图标</string>
+    <string name="notice_summary">为所有通知应用自定义、图标库与自动修复小图标</string>
+    <string name="notice_master">启用自定义通知图标</string>
+    <string name="notice_master_summary">SystemUI 图标处理管线的总开关</string>
+    <string name="notice_funcs">图标策略</string>
+    <string name="notice_func_custom">自定义图标</string>
+    <string name="notice_func_custom_summary">使用为该应用设置的自定义图标</string>
+    <string name="notice_func_lib">图标库</string>
+    <string name="notice_func_lib_summary">使用图标库中按包名匹配的图标</string>
+    <string name="notice_func_auto">自动修复</string>
+    <string name="notice_func_auto_summary">把不符合灰度规范的图标转为单色图标</string>
+    <string name="notice_skip_grayscale">跳过灰度图标</string>
+    <string name="notice_skip_grayscale_summary">图标已符合灰度规范的通知完全不做处理</string>
+    <string name="notice_restart_systemui">重启系统界面</string>
+    <string name="notice_restart_confirm">现在重启系统界面？状态栏与导航栏会短暂重新加载。</string>
+    <string name="notice_confirm">确定</string>
+    <string name="notice_cancel">取消</string>
+    <string name="notice_restart_sent">已发送重启系统界面命令</string>
+    <string name="notice_restart_failed">重启失败，可能没有 Root 权限</string>
+    <string name="notice_search_hint">按名称或包名搜索</string>
+    <string name="notice_filter_all">全部</string>
+    <string name="notice_filter_user">用户应用</string>
+    <string name="notice_filter_system">系统应用</string>
+    <string name="notice_filter_lib">库已匹配</string>
+    <string name="notice_filter_custom">已自定义</string>
+    <string name="notice_filter_no_handle">不处理</string>
+    <string name="notice_loading_apps">正在加载应用...</string>
+    <string name="notice_status_custom">已自定义</string>
+    <string name="notice_status_lib">库已匹配</string>
+    <string name="notice_status_no_handle">不处理</string>
+    <string name="notice_preview_original">原始</string>
+    <string name="notice_preview_lib">图标库</string>
+    <string name="notice_preview_custom">自定义</string>
+    <string name="notice_pick_image">选图</string>
+    <string name="notice_use_lib">用图标库</string>
+    <string name="notice_delete_custom">删除</string>
+    <string name="notice_no_handle">不处理此应用</string>
+    <string name="notice_custom_icon">自定义图标</string>
+    <string name="notice_edit_monochrome">转为单色</string>
+    <string name="notice_edit_invert">反色</string>
+    <string name="notice_edit_rounded">圆角</string>
+    <string name="notice_import">导入自定义图标</string>
+    <string name="notice_import_done">已导入 %1$d 个自定义图标（同包名已覆盖）</string>
+    <string name="notice_import_failed">导入失败，不是有效的自定义图标文件</string>
+    <string name="notice_clear">清空自定义图标</string>
+    <string name="notice_clear_confirm">删除全部自定义图标与不处理标记？</string>
+    <string name="notice_cleared">自定义图标已清空</string>
+    <string name="notice_subscription">图标订阅</string>
+    <string name="notice_subscription_hint">https://example.com/icons.json</string>
+    <string name="notice_subscription_status">已订阅 %1$d 个图标，上次更新 %2$s</string>
+    <string name="notice_subscription_never">尚未更新</string>
+    <string name="notice_subscription_update">保存并更新</string>
+    <string name="notice_subscription_clear">清空订阅图标</string>
+    <string name="notice_subscription_clear_confirm">删除全部订阅图标？订阅 URL 会保留。</string>
+    <string name="notice_subscription_cleared">订阅图标已清空</string>
+    <string name="notice_subscription_done">订阅更新完成：%1$d 个图标</string>
+    <string name="notice_subscription_failed">订阅更新失败：%1$s</string>
+    <string name="notice_subscription_empty_url">先填写订阅 URL</string>
 </resources>

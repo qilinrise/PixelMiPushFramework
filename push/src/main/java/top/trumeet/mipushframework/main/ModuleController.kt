@@ -37,8 +37,6 @@ class ModuleController(private val context: Context) {
         private set
     var error by mutableStateOf<Int?>(null)
         private set
-    var saving by mutableStateOf(false)
-        private set
     private val mutex = Mutex()
 
     suspend fun read(refresh: Boolean = false) = mutex.withLock {
@@ -59,26 +57,9 @@ class ModuleController(private val context: Context) {
         }
     }
 
-    suspend fun set(key: String, value: Boolean): Boolean = mutex.withLock {
-        saving = true
-        try {
-            val result = request(Api.SET, key, Bundle().apply { putBoolean(key, value) })
-            check(result?.getInt(Api.API_VERSION) == Api.VERSION)
-            snapshot = result
-            error = null
-            true
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            false
-        } finally {
-            saving = false
-        }
-    }
-
-    private suspend fun request(method: String, key: String? = null, extras: Bundle? = null) =
+    private suspend fun request(method: String) =
         withContext(Dispatchers.IO) {
-            context.contentResolver.call(Uri.parse(Api.URI), method, key, extras)
+            context.contentResolver.call(Uri.parse(Api.URI), method, null, null)
         }
 }
 

@@ -98,6 +98,11 @@ public class IconConfigurations {
         return iconConfigs.get(pkg);
     }
 
+    /** All loaded icon library entries, for the NoticeFix provider. */
+    public List<IconConfig> all() {
+        return new ArrayList<>(iconConfigs.values());
+    }
+
     private boolean parseDirectory(Context context, Uri treeUri, List<Pair<DocumentFile, JSONException>> exceptions, List<DocumentFile> loadedFiles) {
         DocumentFile documentFile = DocumentFile.fromTreeUri(context, treeUri);
         if (documentFile == null) {
@@ -127,6 +132,19 @@ public class IconConfigurations {
         new JSONArray(json); // check syntax
         IconConfig[] configs = new Gson().fromJson(json, IconConfig[].class);
         for (IconConfig config : configs) {
+            // The bundled ANIP QQ entry is deleted on load: it was
+            // written as the small icon at post time (isEnabledAll)
+            // ahead of the user's subscription icon library, so the
+            // library's QQ icon never took effect. Dropping it here
+            // also keeps it out of the merged library the NoticeFix
+            // provider serves. QQ's icon order is the user's custom
+            // icon, then the subscription library, then QQ's own
+            // notification icon resources as the fallback (see
+            // NotificationController.processIcon). Other apps' ANIP
+            // entries are untouched.
+            if ("com.tencent.mobileqq".equals(config.packageName)) {
+                continue;
+            }
             iconConfigs.put(config.packageName, config);
         }
     }

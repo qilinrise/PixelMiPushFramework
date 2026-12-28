@@ -143,6 +143,51 @@ public class MyPushMessageHandler extends Activity {
         return componentName;
     }
 
+    /**
+     * Forward a notification message to the target app as a newly arrived
+     * message (no FROM_NOTIFICATION flag), so the app's MiPush SDK treats it
+     * as arrival rather than a notification click. Used for apps whose push
+     * content is encrypted for the app itself (e.g. Pinduoduo chat), which
+     * decrypt and post the plaintext notification themselves, like on MIUI.
+     * Does not bring the app to the foreground.
+     *
+     * @return true if the message was handed to the target app
+     */
+    public static boolean forwardAsArrivedMessage(Context context, byte[] payload) {
+        XmPushActionContainer container = XMPushUtils.packToContainer(payload);
+        if (container == null) {
+            return false;
+        }
+        String targetPackage = container.getPackageName();
+        final Intent intent = new Intent(PushConstants.MIPUSH_ACTION_NEW_MESSAGE);
+        intent.setComponent(new ComponentName(targetPackage,
+                MyMIPushNotificationHelper.CLASS_NAME_PUSH_MESSAGE_HANDLER));
+        intent.putExtra(PushConstants.MIPUSH_EXTRA_PAYLOAD, payload);
+        intent.putExtra(PushConstants.MESSAGE_RECEIVE_TIME, System.currentTimeMillis());
+        try {
+            ComponentName started = context.startService(intent);
+            if (started != null) {
+                logger.d(packageInfo(targetPackage, "forwarded as arrived message to service"));
+                return true;
+            }
+            logger.w(packageInfo(targetPackage, "forward service not found, try broadcast"));
+        } catch (Exception e) {
+            logger.w(packageInfo(targetPackage, "forward startService failed: " + e.getLocalizedMessage()));
+        }
+        try {
+            Intent broadcast = new Intent(PushConstants.MIPUSH_ACTION_NEW_MESSAGE);
+            broadcast.setPackage(targetPackage);
+            broadcast.putExtra(PushConstants.MIPUSH_EXTRA_PAYLOAD, payload);
+            broadcast.putExtra(PushConstants.MESSAGE_RECEIVE_TIME, System.currentTimeMillis());
+            context.sendBroadcast(broadcast);
+            logger.d(packageInfo(targetPackage, "forwarded as arrived message by broadcast"));
+            return true;
+        } catch (Exception e) {
+            logger.e(packageInfo(targetPackage, "forward broadcast failed: " + e.getLocalizedMessage()), e);
+            return false;
+        }
+    }
+
     private static void activeApp(Context context, String targetPackage) {
         if (Global.ConfigCenter().isIceboxSupported(context) &&
                 Utils.isAppInstalled(IceBox.PACKAGE_NAME)) {

@@ -69,7 +69,8 @@ public class SettingUtils {
         String packageName = BuildConfig.APPLICATION_ID;
         Date date = new Date();
         String title = context.getString(R.string.debug_test_title);
-        String description = context.getString(R.string.debug_test_content) + date.toString();
+        String description = context.getString(R.string.debug_test_content)
+                + new java.text.SimpleDateFormat("yyyy年M月d日 HH:mm:ss", java.util.Locale.CHINA).format(date);
         NotificationController.test(context, packageName, title, description);
     }
 

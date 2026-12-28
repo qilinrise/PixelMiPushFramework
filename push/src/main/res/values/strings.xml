@@ -291,7 +291,7 @@ This usually means the application registered and then unregistered again — tu
 
 
     <string name="module_settings">Module settings</string>
-    <string name="module_settings_summary">Check module status and personalization</string>
+    <string name="module_settings_summary">Check module status and custom notification icons</string>
     <string name="module_status">Enhancement module</string>
     <string name="module_checking">Checking</string>
     <string name="module_checking_summary">Retrieving module status</string>
@@ -300,7 +300,6 @@ This usually means the application registered and then unregistered again — tu
     <string name="module_update_required">This version of Pixel MiPush does not support these settings. Update the module, then check again.</string>
     <string name="module_status_xmsf">Push service enhancement</string>
     <string name="module_status_system">System notification enhancement</string>
-    <string name="module_personalizations">Personalization</string>
     <string name="module_loaded">Loaded</string>
     <string name="module_ready">Ready</string>
     <string name="module_xmsf_missing">Not detected. Add Push Service to the module scope, then reboot.</string>
@@ -308,27 +307,64 @@ This usually means the application registered and then unregistered again — tu
     <string name="module_style_missing">Appearance enhancements are not fully loaded. Check Pixel compatibility, add System UI to the scope, then reboot.</string>
     <string name="module_config_pending">Settings could not be synchronized. Check module status again.</string>
     <string name="module_refresh">Check module status again</string>
-    <string name="module_qq_settings">QQ notifications</string>
-    <string name="module_qq_scope">Enabled by default. Changes apply to subsequent notifications. Repost existing notifications to see the update.</string>
-    <string name="module_qq_badge">Use QQ notification badge</string>
-    <string name="module_qq_badge_summary">Show the notification icon at the lower-right of the avatar</string>
-    <string name="module_qq_geometry">Larger QQ conversation avatars</string>
-    <string name="module_qq_geometry_summary">Larger avatars with adjusted badge placement and spacing</string>
-    <string name="module_qq_summary">Simplify QQ summary notifications</string>
-    <string name="module_qq_summary_summary">Remove duplicate subtext from group summary notifications</string>
-    <string name="module_save_error">Could not save module settings. Check module status and try again.</string>
     <string name="event_history_load_error">Could not load records. Please try again.</string>
-    <string name="module_personalization_mixed">%1$s · %2$s</string>
-    <plurals name="module_personalization_ready">
-        <item quantity="one">%d item ready</item>
-        <item quantity="other">%d items ready</item>
-    </plurals>
-    <plurals name="module_personalization_not_ready">
-        <item quantity="one">%d item not ready</item>
-        <item quantity="other">%d items not ready</item>
-    </plurals>
-    <plurals name="module_personalization_unknown">
-        <item quantity="one">%d item awaiting status</item>
-        <item quantity="other">%d items awaiting status</item>
-    </plurals>
+
+    <string name="notice_title">Custom notification icons</string>
+    <string name="notice_summary">Custom, library and auto-fixed small icons for all notifications</string>
+    <string name="notice_master">Enable custom notification icons</string>
+    <string name="notice_master_summary">Master switch for the whole icon pipeline in SystemUI</string>
+    <string name="notice_funcs">Icon strategies</string>
+    <string name="notice_func_custom">Custom icon</string>
+    <string name="notice_func_custom_summary">Use the custom icon set for the app</string>
+    <string name="notice_func_lib">Icon library</string>
+    <string name="notice_func_lib_summary">Use the library icon matched by package name</string>
+    <string name="notice_func_auto">Auto fix</string>
+    <string name="notice_func_auto_summary">Convert non-grayscale icons to monochrome</string>
+    <string name="notice_skip_grayscale">Skip grayscale icons</string>
+    <string name="notice_skip_grayscale_summary">Leave notifications whose icon already follows the grayscale spec completely alone</string>
+    <string name="notice_restart_systemui">Restart SystemUI</string>
+    <string name="notice_restart_confirm">Restart SystemUI now? The status bar and navigation bar will reload briefly.</string>
+    <string name="notice_confirm">OK</string>
+    <string name="notice_cancel">Cancel</string>
+    <string name="notice_restart_sent">SystemUI restart sent</string>
+    <string name="notice_restart_failed">Restart failed, root may be unavailable</string>
+    <string name="notice_search_hint">Search by name or package</string>
+    <string name="notice_filter_all">All</string>
+    <string name="notice_filter_user">User</string>
+    <string name="notice_filter_system">System</string>
+    <string name="notice_filter_lib">In library</string>
+    <string name="notice_filter_custom">Customized</string>
+    <string name="notice_filter_no_handle">Not handled</string>
+    <string name="notice_loading_apps">Loading apps...</string>
+    <string name="notice_status_custom">Custom</string>
+    <string name="notice_status_lib">In library</string>
+    <string name="notice_status_no_handle">Not handled</string>
+    <string name="notice_preview_original">Original</string>
+    <string name="notice_preview_lib">Library</string>
+    <string name="notice_preview_custom">Custom</string>
+    <string name="notice_pick_image">Pick image</string>
+    <string name="notice_use_lib">Use library</string>
+    <string name="notice_delete_custom">Delete</string>
+    <string name="notice_no_handle">Do not handle this app</string>
+    <string name="notice_custom_icon">Custom icon</string>
+    <string name="notice_edit_monochrome">Convert to monochrome</string>
+    <string name="notice_edit_invert">Invert colors</string>
+    <string name="notice_edit_rounded">Round corners</string>
+    <string name="notice_import">Import custom icons</string>
+    <string name="notice_import_done">Imported %1$d custom icons (existing entries overwritten)</string>
+    <string name="notice_import_failed">Import failed, not a valid custom icon file</string>
+    <string name="notice_clear">Clear custom icons</string>
+    <string name="notice_clear_confirm">Delete all custom icons and do-not-handle flags?</string>
+    <string name="notice_cleared">Custom icons cleared</string>
+    <string name="notice_subscription">Icon subscription</string>
+    <string name="notice_subscription_hint">https://example.com/icons.json</string>
+    <string name="notice_subscription_status">%1$d subscribed icons, last updated %2$s</string>
+    <string name="notice_subscription_never">Not updated yet</string>
+    <string name="notice_subscription_update">Save and update</string>
+    <string name="notice_subscription_clear">Clear subscribed icons</string>
+    <string name="notice_subscription_clear_confirm">Delete all subscribed icons? The URL is kept.</string>
+    <string name="notice_subscription_cleared">Subscribed icons cleared</string>
+    <string name="notice_subscription_done">Subscription updated: %1$d icons</string>
+    <string name="notice_subscription_failed">Subscription update failed: %1$s</string>
+    <string name="notice_subscription_empty_url">Enter a subscription URL first</string>
 </resources>

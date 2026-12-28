@@ -1,0 +1,33 @@
+name: Build installable APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/noticefix
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/module-api
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Build debug-signed Normal APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :push:assembleNormalDebug -PversionName=noticefix-${GITHUB_SHA::7} --stacktrace
+      - name: Upload APK
+        uses: actions/upload-artifact@v4.6.0
+        with:
+          name: PixelMiPushFramework-noticefix
+          path: push/build/outputs/apk/normal/debug/*.apk
+          if-no-files-found: error

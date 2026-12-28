@@ -1,0 +1,12 @@
+Licensing and attribution notices
+=================================
+
+NoticeFix notification icon feature
+-----------------------------------
+The custom notification icon feature under
+push/src/main/java/top/trumeet/mipushframework/noticefix/ is a port of
+the behaviour of NoticeFix (https://github.com/xudazhu1/NoticeFix),
+which is licensed under the GNU Affero General Public License,
+version 3. The port was written for this project (via the HMSPush
+fork's earlier reimplementation); no NoticeFix code or assets are
+copied verbatim.
