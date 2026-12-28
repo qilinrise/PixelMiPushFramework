@@ -132,14 +132,17 @@ public class IconConfigurations {
         new JSONArray(json); // check syntax
         IconConfig[] configs = new Gson().fromJson(json, IconConfig[].class);
         for (IconConfig config : configs) {
-            // The bundled ANIP QQ entry is dropped on load: it was
-            // written as the small icon at post time (isEnabledAll)
-            // ahead of the user's subscription icon library, so the
-            // library's QQ icon never took effect. QQ's icon now
-            // comes from the subscription library (custom > library
-            // > auto on the SystemUI side); without a library match
-            // the app's own mipush icon resources are the fallback.
-            // Other apps' ANIP entries are untouched.
+            // The bundled ANIP QQ entry is deleted on load, with
+            // no fallback: it was written as the small icon at post
+            // time (isEnabledAll) ahead of the user's subscription
+            // icon library, so the library's QQ icon never took
+            // effect. QQ's icon comes only from the user's custom
+            // icon or subscription library on the SystemUI side;
+            // without a match the generic placeholder shows (see
+            // NotificationController.processIcon). Dropping it here
+            // also keeps it out of the merged library the NoticeFix
+            // provider serves. Other apps' ANIP entries are
+            // untouched.
             if ("com.tencent.mobileqq".equals(config.packageName)) {
                 continue;
             }
