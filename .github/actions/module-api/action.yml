@@ -13,7 +13,7 @@ runs:
     - name: Check out module sources
       uses: actions/checkout@v4
       with:
-        repository: huaxianyan/PixelMiPush
+        repository: qilinrise/PixelMiPush
         ref: ${{ steps.source.outputs.revision }}
         path: .module-source
         persist-credentials: false
