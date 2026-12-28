@@ -36,16 +36,13 @@ class ModuleSettingsTest {
         assertTrue("Push service module scope must be active", original.getBoolean(Api.XMSF_LOADED))
         assertTrue("System notification enhancement must be ready", original.getBoolean(Api.SYSTEM_READY))
         assertTrue("System UI module scope must be active", original.getBoolean(Api.BADGE_READY))
-        assertTrue("Conversation layout hook must be available", original.getBoolean(Api.GEOMETRY_READY))
         val expected = Api.OPTIONS.associateWith { original.getBoolean(it) }.toMutableMap()
         try {
             compose.onNodeWithText(context.getString(R.string.main_settings)).performClick()
             compose.onNodeWithText(context.getString(R.string.module_settings)).performScrollTo().performClick()
             compose.onNodeWithText(context.getString(R.string.module_qq_settings)).performScrollTo().performClick()
             listOf(
-                Api.QQ_BADGE to R.string.module_qq_badge,
-                Api.QQ_GEOMETRY to R.string.module_qq_geometry,
-                Api.QQ_SUMMARY to R.string.module_qq_summary
+                Api.QQ_BADGE to R.string.module_qq_badge
             ).forEach { (key, title) ->
                 expected[key] = !requireNotNull(expected[key])
                 compose.onNodeWithText(context.getString(title)).performScrollTo().performClick()

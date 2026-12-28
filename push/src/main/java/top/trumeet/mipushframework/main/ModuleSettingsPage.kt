@@ -76,9 +76,7 @@ fun QqNotificationSettings(onBack: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(Layout.LineGap)) {
                 SettingsGroup {
                     listOf(
-                        Triple(Api.QQ_BADGE, R.string.module_qq_badge, R.string.module_qq_badge_summary),
-                        Triple(Api.QQ_GEOMETRY, R.string.module_qq_geometry, R.string.module_qq_geometry_summary),
-                        Triple(Api.QQ_SUMMARY, R.string.module_qq_summary, R.string.module_qq_summary_summary)
+                        Triple(Api.QQ_BADGE, R.string.module_qq_badge, R.string.module_qq_badge_summary)
                     ).forEach { (key, title, summary) ->
                         val checked = state.getBoolean(key)
                         SettingsItem(

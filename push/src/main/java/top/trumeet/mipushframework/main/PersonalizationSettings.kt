@@ -22,7 +22,7 @@ internal val personalizations = listOf(
         when {
             !state.getBoolean(Api.XMSF_LOADED) -> PersonalizationStatus(false, R.string.module_xmsf_missing)
             !state.getBoolean(Api.SYSTEM_READY) -> PersonalizationStatus(false, R.string.module_system_missing)
-            !state.getBoolean(Api.BADGE_READY) || !state.getBoolean(Api.GEOMETRY_READY) ->
+            !state.getBoolean(Api.BADGE_READY) ->
                 PersonalizationStatus(false, R.string.module_style_missing)
             !state.getBoolean(Api.XMSF_CONFIG_READY) || !state.getBoolean(Api.SYSTEM_UI_CONFIG_READY) ->
                 PersonalizationStatus(false, R.string.module_config_pending)

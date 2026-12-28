@@ -278,8 +278,13 @@ public class NotificationController {
             notificationBuilder.setLargeIcon(largeIcon);
         }
 
-        String subText = configuration.subText(null);
-        buildExtraSubText(context, packageName, notificationBuilder, subText);
+        // Group summaries mirror the latest child; a subText on the
+        // summary would duplicate the header line, so only children
+        // carry the rule subText.
+        if (!isSummary) {
+            String subText = configuration.subText(null);
+            buildExtraSubText(context, packageName, notificationBuilder, subText);
+        }
 
         String focusParam = configuration.focusParam(null);
         if (focusParam != null) {

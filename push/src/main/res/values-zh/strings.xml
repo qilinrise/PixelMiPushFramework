@@ -290,10 +290,6 @@
     <string name="module_qq_scope">默认开启。更改对后续通知生效，已有通知需重新发布。</string>
     <string name="module_qq_badge">使用 QQ 通知角标</string>
     <string name="module_qq_badge_summary">在头像右下角显示通知图标</string>
-    <string name="module_qq_geometry">放大 QQ 会话头像</string>
-    <string name="module_qq_geometry_summary">使用更大的头像，调整角标位置与间距</string>
-    <string name="module_qq_summary">简化 QQ 汇总通知</string>
-    <string name="module_qq_summary_summary">移除汇总通知中的重复副标题</string>
     <string name="module_save_error">模块设置保存失败，请重新检查模块状态后再试。</string>
     <string name="event_history_load_error">暂时无法加载记录，请重试。</string>
     <string name="module_personalization_mixed">%1$s · %2$s</string>
